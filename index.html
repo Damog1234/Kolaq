@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenLayer Checker</title>
+    <style>
+        body { font-family: 'Arial Black', sans-serif; background: #0d1117; color: white; text-align: center; padding-top: 50px; }
+        .box { max-width: 400px; margin: auto; background: #161b22; padding: 30px; border-radius: 20px; border: 3px solid #5865f2; }
+        input { width: 80%; padding: 15px; border-radius: 10px; border: none; font-size: 1.1rem; margin-bottom: 10px; text-align: center; }
+        button { background: #5865f2; color: white; padding: 15px 30px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; width: 88%; }
+        #result { margin-top: 25px; display: none; padding: 20px; border-radius: 15px; background: #000; }
+        .name-txt { font-size: 1.8rem; text-transform: uppercase; display: block; }
+        .lvl-txt { font-size: 1.4rem; color: #8b949e; margin: 5px 0; }
+        .role-txt { font-size: 2rem; font-weight: bold; display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h2>RANK CHECKER</h2>
+        <input type="text" id="userInput" placeholder="Type name here...">
+        <button onclick="checkRank()">CHECK RANK</button>
+
+        <div id="result">
+            <span id="outName" class="name-txt"></span>
+            <div id="outLvl" class="lvl-txt"></div>
+            <span id="outRole" class="role-txt"></span>
+        </div>
+    </div>
+
+    <script>
+        const SID = "1237055789441487021";
+        let players = [];
+
+        async function sync() {
+            try {
+                const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent('https://mee6.xyz/api/plugins/levels/leaderboard/' + SID)}`);
+                const data = await res.json();
+                players = JSON.parse(data.contents).players;
+            } catch (e) { console.log("Sync error"); }
+        }
+
+        function getRole(lvl) {
+            if (lvl >= 54) return { n: "SINGULARITY", c: "#33FF33" };
+            if (lvl >= 36) return { n: "BRAIN", c: "#CC00FF" };
+            if (lvl >= 18) return { n: "SYNAPSE", c: "#00D2FF" };
+            if (lvl >= 7) return { n: "NEURON", c: "#FF9900" };
+            return { n: "MOLECULE", c: "#FFFF00" };
+        }
+
+        function checkRank() {
+            const val = document.getElementById('userInput').value.toLowerCase().trim();
+            const p = players.find(x => x.username.toLowerCase() === val);
+            const resDiv = document.getElementById('result');
+
+            if (p) {
+                const role = getRole(p.level);
+                document.getElementById('outName').innerText = p.username;
+                document.getElementById('outLvl').innerText = "LEVEL " + p.level;
+                const roleEl = document.getElementById('outRole');
+                roleEl.innerText = role.n;
+                roleEl.style.color = role.c;
+                resDiv.style.border = "2px solid " + role.c;
+                resDiv.style.display = "block";
+            } else {
+                alert("Name not found. Make sure it matches the leaderboard!");
+            }
+        }
+        sync();
+    </script>
+</body>
+</html>
